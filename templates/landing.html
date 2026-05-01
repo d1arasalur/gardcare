@@ -1,0 +1,457 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}GarCare — Where IT Meets Agriculture{% endblock %}
+
+{% block content %}
+<!-- HERO SECTION -->
+<section class="landing-hero">
+    <div class="hero-bg-animation">
+        <div class="leaf leaf-1">🌿</div>
+        <div class="leaf leaf-2">🍃</div>
+        <div class="leaf leaf-3">🌱</div>
+        <div class="leaf leaf-4">🍀</div>
+        <div class="leaf leaf-5">🌾</div>
+        <div class="hero-grid-pattern"></div>
+    </div>
+
+    <div class="container-fluid px-5">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-6 hero-text-col">
+                <div class="hero-badge">
+                    <span class="badge-dot"></span>
+                    <span>For IT Professionals Ready to Grow Something Real</span>
+                </div>
+                <h1 class="hero-title">
+                    Debug Your Life,<br>
+                    <span class="hero-title-accent">Grow Something</span><br>
+                    Real.
+                </h1>
+                <p class="hero-subtitle">
+                    GarCare bridges your tech expertise with modern agriculture. 
+                    Your <strong>debugging skills</strong> become crop diagnostics. 
+                    Your <strong>CI/CD pipelines</strong> become planting schedules. 
+                    Your <strong>data analytics</strong> become yield optimization.
+                </p>
+                <div class="hero-cta-group">
+                    <a href="{% url 'accounts:register' %}" class="btn-hero-primary">
+                        Start Your Farm Journey
+                        <i class="bi bi-arrow-right-circle-fill"></i>
+                    </a>
+                    <a href="#features" class="btn-hero-secondary">
+                        <i class="bi bi-play-circle-fill"></i>
+                        See How It Works
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <span class="stat-number">500+</span>
+                        <span class="stat-label">IT Professionals</span>
+                    </div>
+                    <div class="hero-stat-divider"></div>
+                    <div class="hero-stat">
+                        <span class="stat-number">AI-Powered</span>
+                        <span class="stat-label">Smart Advisor</span>
+                    </div>
+                    <div class="hero-stat-divider"></div>
+                    <div class="hero-stat">
+                        <span class="stat-number">100%</span>
+                        <span class="stat-label">Open Platform</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 hero-visual-col">
+                <div class="dashboard-preview">
+                    <div class="preview-header">
+                        <div class="preview-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <span class="preview-title">GarCare Dashboard</span>
+                        <span class="preview-status">● Live</span>
+                    </div>
+                    <div class="preview-body">
+                        <div class="preview-stats-row">
+                            <div class="preview-stat-card green">
+                                <div class="ps-icon">🌱</div>
+                                <div class="ps-value">12</div>
+                                <div class="ps-label">Active Crops</div>
+                            </div>
+                            <div class="preview-stat-card amber">
+                                <div class="ps-icon">📋</div>
+                                <div class="ps-value">5</div>
+                                <div class="ps-label">Tasks Today</div>
+                            </div>
+                            <div class="preview-stat-card blue">
+                                <div class="ps-icon">🤖</div>
+                                <div class="ps-value">AI</div>
+                                <div class="ps-label">Advisor Ready</div>
+                            </div>
+                        </div>
+                        <div class="preview-ai-chat">
+                            <div class="preview-chat-msg user-msg">
+                                When should I harvest my tomatoes? 🍅
+                            </div>
+                            <div class="preview-chat-msg ai-msg">
+                                <div class="ai-typing-indicator">
+                                    <span></span><span></span><span></span>
+                                </div>
+                                Based on your planting date (45 days ago), your tomatoes are 
+                                <strong>ready in 7-10 days</strong>. Look for deep red color 
+                                and slight softness. Perfect timing! 🌿
+                            </div>
+                        </div>
+                        <div class="preview-progress-row">
+                            <div class="preview-crop-item">
+                                <span>🍅 Tomatoes</span>
+                                <div class="crop-progress-bar">
+                                    <div class="crop-progress-fill" style="width: 75%"></div>
+                                </div>
+                                <span>75%</span>
+                            </div>
+                            <div class="preview-crop-item">
+                                <span>🥬 Spinach</span>
+                                <div class="crop-progress-bar">
+                                    <div class="crop-progress-fill green-fill" style="width: 40%"></div>
+                                </div>
+                                <span>40%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-scroll-hint">
+        <i class="bi bi-chevron-double-down"></i>
+    </div>
+</section>
+
+<!-- IT TO AGRI BRIDGE SECTION -->
+<section class="bridge-section" id="features">
+    <div class="container-fluid px-5">
+        <div class="section-header text-center">
+            <div class="section-badge">WHY GARCARE</div>
+            <h2 class="section-title">Your IT Skills Are a <span class="text-accent">Superpower</span> in Farming</h2>
+            <p class="section-subtitle">We built this platform specifically for tech professionals making the switch to sustainable agriculture.</p>
+        </div>
+
+        <div class="bridge-grid">
+            <div class="bridge-card">
+                <div class="bridge-from">
+                    <span class="skill-icon">💻</span>
+                    <span class="skill-text">Software Dev</span>
+                </div>
+                <div class="bridge-arrow">
+                    <i class="bi bi-arrow-right"></i>
+                </div>
+                <div class="bridge-to">
+                    <span class="skill-icon">🌱</span>
+                    <span class="skill-text">Crop Monitoring Systems</span>
+                </div>
+                <p class="bridge-desc">Your debugging mindset helps diagnose plant diseases. Your coding logic structures your farm operations.</p>
+            </div>
+
+            <div class="bridge-card featured">
+                <div class="bridge-from">
+                    <span class="skill-icon">📊</span>
+                    <span class="skill-text">Data Analytics</span>
+                </div>
+                <div class="bridge-arrow">
+                    <i class="bi bi-arrow-right"></i>
+                </div>
+                <div class="bridge-to">
+                    <span class="skill-icon">📈</span>
+                    <span class="skill-text">Yield Optimization</span>
+                </div>
+                <p class="bridge-desc">Track soil health metrics, rainfall patterns, and yield data. Make data-driven decisions for maximum harvest.</p>
+            </div>
+
+            <div class="bridge-card">
+                <div class="bridge-from">
+                    <span class="skill-icon">🔄</span>
+                    <span class="skill-text">CI/CD Pipelines</span>
+                </div>
+                <div class="bridge-arrow">
+                    <i class="bi bi-arrow-right"></i>
+                </div>
+                <div class="bridge-to">
+                    <span class="skill-icon">📅</span>
+                    <span class="skill-text">Planting Schedules</span>
+                </div>
+                <p class="bridge-desc">Automate your farm workflows. Set up systematic crop rotation plans like deployment pipelines.</p>
+            </div>
+
+            <div class="bridge-card">
+                <div class="bridge-from">
+                    <span class="skill-icon">☁️</span>
+                    <span class="skill-text">Cloud/DevOps</span>
+                </div>
+                <div class="bridge-arrow">
+                    <i class="bi bi-arrow-right"></i>
+                </div>
+                <div class="bridge-to">
+                    <span class="skill-icon">💧</span>
+                    <span class="skill-text">Smart Irrigation</span>
+                </div>
+                <p class="bridge-desc">Apply infrastructure thinking to drip systems, water management, and resource optimization.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES SECTION -->
+<section class="features-section">
+    <div class="container-fluid px-5">
+        <div class="row align-items-center mb-6">
+            <div class="col-lg-5">
+                <div class="section-badge">SMART DASHBOARD</div>
+                <h2 class="feature-title">Everything Your Farm Needs, Built Like Software</h2>
+                <p class="feature-desc">Track crops from seed to harvest. Manage tasks with priority queues. Monitor weather data. All in one dashboard designed for how IT professionals think.</p>
+                <ul class="feature-list">
+                    <li><i class="bi bi-check-circle-fill text-green"></i> Multi-farm management</li>
+                    <li><i class="bi bi-check-circle-fill text-green"></i> Crop lifecycle tracking with progress bars</li>
+                    <li><i class="bi bi-check-circle-fill text-green"></i> Task management with priorities (like Jira, but for fields)</li>
+                    <li><i class="bi bi-check-circle-fill text-green"></i> Weather logging & analytics</li>
+                    <li><i class="bi bi-check-circle-fill text-green"></i> Harvest calendar & reminders</li>
+                </ul>
+                <a href="{% url 'accounts:register' %}" class="btn-feature">
+                    Start Free <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="col-lg-7">
+                <div class="feature-mockup">
+                    <div class="mockup-screen">
+                        <div class="mockup-sidebar-mini">
+                            <div class="msm-item active">📊</div>
+                            <div class="msm-item">🌾</div>
+                            <div class="msm-item">📋</div>
+                            <div class="msm-item">🤖</div>
+                        </div>
+                        <div class="mockup-main">
+                            <div class="mockup-header">
+                                <span>Good morning, Karthik 🌅</span>
+                                <span class="mockup-date">Today, 6 tasks pending</span>
+                            </div>
+                            <div class="mockup-cards">
+                                <div class="mc-card green">
+                                    <div>🌱 14 Crops Active</div>
+                                    <div class="mc-bar"><div style="width:60%"></div></div>
+                                </div>
+                                <div class="mc-card amber">
+                                    <div>📋 6 Tasks Today</div>
+                                    <div class="mc-bar"><div style="width:40%"></div></div>
+                                </div>
+                                <div class="mc-card blue">
+                                    <div>🤖 3 AI Insights</div>
+                                    <div class="mc-bar"><div style="width:90%"></div></div>
+                                </div>
+                            </div>
+                            <div class="mockup-chart-area">
+                                <div class="mockup-chart-bars">
+                                    <div class="mcb" style="height:40%"></div>
+                                    <div class="mcb" style="height:65%"></div>
+                                    <div class="mcb" style="height:50%"></div>
+                                    <div class="mcb" style="height:80%"></div>
+                                    <div class="mcb" style="height:55%"></div>
+                                    <div class="mcb" style="height:90%"></div>
+                                </div>
+                                <div class="mockup-chart-label">Crop Growth This Month</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- AI ADVISOR SECTION -->
+<section class="ai-section">
+    <div class="container-fluid px-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="ai-chat-demo">
+                    <div class="acd-header">
+                        <div class="acd-ai-icon">🤖</div>
+                        <div>
+                            <div class="acd-name">GarCare AI Advisor</div>
+                            <div class="acd-status">● Powered by Claude AI</div>
+                        </div>
+                    </div>
+                    <div class="acd-messages">
+                        <div class="acd-msg ai">
+                            Hello! I'm your personal farming advisor. I know you're a Software Developer transitioning to organic farming in Tamil Nadu. How can I help today?
+                        </div>
+                        <div class="acd-msg user">
+                            My tomatoes have yellow leaves. What should I do?
+                        </div>
+                        <div class="acd-msg ai">
+                            Yellow leaves in tomatoes usually indicate <strong>nitrogen deficiency</strong> or <strong>overwatering</strong> — think of it like a memory leak in your plants 😄<br><br>
+                            <strong>Quick fix:</strong><br>
+                            1. Check soil moisture (not too wet)<br>
+                            2. Apply organic compost (500g per plant)<br>
+                            3. Add neem oil spray for fungal prevention<br><br>
+                            Your plants should recover in 5-7 days! 🌿
+                        </div>
+                        <div class="acd-msg user">
+                            What crops should I plant this December in Coimbatore?
+                        </div>
+                        <div class="acd-typing">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="section-badge">AI-POWERED ADVISOR</div>
+                <h2 class="feature-title">An Agricultural Expert That Speaks Your Language</h2>
+                <p class="feature-desc">Our AI advisor understands both tech and farming. It gives advice in developer-friendly terms, analyzes your specific farm data, and provides region-specific recommendations for Indian agriculture.</p>
+                <div class="ai-features-grid">
+                    <div class="ai-feature-item">
+                        <i class="bi bi-robot"></i>
+                        <div>
+                            <strong>Context-Aware</strong>
+                            <p>Knows your farm, crops, location, and IT background</p>
+                        </div>
+                    </div>
+                    <div class="ai-feature-item">
+                        <i class="bi bi-translate"></i>
+                        <div>
+                            <strong>IT-Friendly Language</strong>
+                            <p>Uses tech analogies you already understand</p>
+                        </div>
+                    </div>
+                    <div class="ai-feature-item">
+                        <i class="bi bi-geo-alt-fill"></i>
+                        <div>
+                            <strong>India-Specific</strong>
+                            <p>Tamil Nadu, Kerala, Karnataka — regional expertise</p>
+                        </div>
+                    </div>
+                    <div class="ai-feature-item">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                        <div>
+                            <strong>Instant Suggestions</strong>
+                            <p>Planting schedules, pest alerts, soil tips on demand</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section">
+    <div class="container-fluid px-5">
+        <div class="section-header text-center">
+            <div class="section-badge">COMMUNITY</div>
+            <h2 class="section-title">IT Professionals Who Made the <span class="text-accent">Leap</span></h2>
+        </div>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div class="testimonial-quote">"</div>
+                <p>After 12 years as a Senior Developer, I started a terrace garden. GarCare's AI advisor helped me apply my DevOps mindset to organic farming. My yield improved 40% in 3 months!</p>
+                <div class="testimonial-author">
+                    <div class="ta-avatar">KR</div>
+                    <div>
+                        <strong>Karthik Rajan</strong>
+                        <span>Ex-Senior Dev → Organic Farmer, Chennai</span>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card featured-testimonial">
+                <div class="testimonial-quote">"</div>
+                <p>As a Data Scientist, I was skeptical. But GarCare's analytics helped me track soil health like a ML model. The AI explains crop diseases in terms I understand. Game changer.</p>
+                <div class="testimonial-author">
+                    <div class="ta-avatar">PS</div>
+                    <div>
+                        <strong>Priya Suresh</strong>
+                        <span>Data Scientist → Hydroponic Farmer, Bangalore</span>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-quote">"</div>
+                <p>The task management system is literally Jira for my farm. Priority queues for watering, spraying, harvesting. Even my wife says I manage the farm better than our IT projects!</p>
+                <div class="testimonial-author">
+                    <div class="ta-avatar">MV</div>
+                    <div>
+                        <strong>Muthu Vel</strong>
+                        <span>Product Manager → Mixed Farmer, Coimbatore</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA SECTION -->
+<section class="cta-section">
+    <div class="container-fluid px-5">
+        <div class="cta-card">
+            <div class="cta-bg-leaves">
+                <span>🌿</span><span>🍃</span><span>🌱</span><span>🌾</span>
+            </div>
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h2 class="cta-title">Ready to Run `git commit -m "started farming"`?</h2>
+                    <p class="cta-desc">Join 500+ IT professionals who are building a more meaningful career in agriculture. Start free, no credit card needed.</p>
+                </div>
+                <div class="col-lg-4 text-center">
+                    <a href="{% url 'accounts:register' %}" class="btn-cta-main">
+                        <i class="bi bi-seedling-fill"></i>
+                        Create Free Account
+                    </a>
+                    <p class="cta-note">Free forever • AI-powered • Made for India 🇮🇳</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="landing-footer">
+    <div class="container-fluid px-5">
+        <div class="row">
+            <div class="col-lg-4">
+                <div class="footer-brand">
+                    <span>🌿</span> GarCare
+                </div>
+                <p class="footer-tagline">Helping IT professionals grow their second career in sustainable agriculture. From silicon chips to tomato chips.</p>
+            </div>
+            <div class="col-lg-2">
+                <h6 class="footer-heading">Platform</h6>
+                <ul class="footer-links">
+                    <li><a href="{% url 'accounts:register' %}">Get Started</a></li>
+                    <li><a href="{% url 'accounts:login' %}">Sign In</a></li>
+                    <li><a href="#features">Features</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-2">
+                <h6 class="footer-heading">Learn</h6>
+                <ul class="footer-links">
+                    <li><a href="#">Farming Basics</a></li>
+                    <li><a href="#">Indian Agriculture</a></li>
+                    <li><a href="#">Tech Farming</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-4">
+                <h6 class="footer-heading">Tech Stack</h6>
+                <div class="tech-badges">
+                    <span class="tech-badge">Django</span>
+                    <span class="tech-badge">PostgreSQL</span>
+                    <span class="tech-badge">Claude AI</span>
+                    <span class="tech-badge">Python</span>
+                    <span class="tech-badge">Bootstrap 5</span>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2024 GarCare. Built with 💚 for IT professionals transitioning to agriculture.</span>
+        </div>
+    </div>
+</footer>
+{% endblock %}

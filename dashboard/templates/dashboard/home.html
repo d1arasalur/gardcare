@@ -1,0 +1,505 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard — GarCare{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">
+                {% now "H" as hour %}
+                {% if hour|add:"0" < 12 %}Good Morning{% elif hour|add:"0" < 17 %}Good Afternoon{% else %}Good Evening{% endif %},
+                {{ user.first_name|default:user.username }} 🌅
+            </h1>
+            <p class="page-subtitle">Here's what's happening on your farms today, {{ today }}</p>
+        </div>
+        <div class="page-header-actions">
+            <a href="{% url 'farm:farm_create' %}" class="btn-primary-action">
+                <i class="bi bi-plus-circle-fill"></i> New Farm
+            </a>
+            <a href="{% url 'ai_advisor:chat' %}" class="btn-ai-action">
+                <i class="bi bi-stars"></i> Ask AI
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Cards Row -->
+    <div class="stats-grid">
+        <div class="stat-card stat-green">
+            <div class="stat-icon-wrap">
+                <i class="bi bi-house-heart-fill"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.total_farms }}</div>
+                <div class="stat-label">Active Farms</div>
+                <div class="stat-sub">All locations</div>
+            </div>
+            <div class="stat-trend">
+                <i class="bi bi-arrow-up-right"></i>
+            </div>
+        </div>
+
+        <div class="stat-card stat-emerald">
+            <div class="stat-icon-wrap">
+                <i class="bi bi-flower1"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.active_crops }}</div>
+                <div class="stat-label">Growing Crops</div>
+                <div class="stat-sub">In progress</div>
+            </div>
+            <div class="stat-trend">
+                <i class="bi bi-arrow-up-right"></i>
+            </div>
+        </div>
+
+        <div class="stat-card {% if stats.overdue_tasks > 0 %}stat-red{% else %}stat-amber{% endif %}">
+            <div class="stat-icon-wrap">
+                <i class="bi bi-list-task"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.pending_tasks }}</div>
+                <div class="stat-label">Pending Tasks</div>
+                <div class="stat-sub">
+                    {% if stats.overdue_tasks > 0 %}
+                    <span class="text-danger">{{ stats.overdue_tasks }} overdue!</span>
+                    {% else %}
+                    {{ stats.due_soon }} due soon
+                    {% endif %}
+                </div>
+            </div>
+            <div class="stat-trend">
+                <i class="bi bi-clock-history"></i>
+            </div>
+        </div>
+
+        <div class="stat-card stat-blue">
+            <div class="stat-icon-wrap">
+                <i class="bi bi-stars"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.ai_suggestions }}</div>
+                <div class="stat-label">AI Consultations</div>
+                <div class="stat-sub">Total sessions</div>
+            </div>
+            <div class="stat-trend">
+                <i class="bi bi-robot"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="dashboard-grid">
+
+        <!-- Upcoming Harvests -->
+        {% if harvest_soon %}
+        <div class="dash-card harvest-card">
+            <div class="card-header-row">
+                <h3><i class="bi bi-scissors"></i> Ready to Harvest Soon</h3>
+                <span class="badge-count">{{ harvest_soon|length }}</span>
+            </div>
+            <div class="harvest-list">
+                {% for crop in harvest_soon %}
+                <div class="harvest-item">
+                    <div class="harvest-crop-info">
+                        <span class="crop-emoji">
+                            {% if crop.category == 'vegetable' %}🥦{% elif crop.category == 'fruit' %}🍎{% elif crop.category == 'grain' %}🌾{% elif crop.category == 'herb' %}🌿{% elif crop.category == 'flower' %}🌸{% else %}🌱{% endif %}
+                        </span>
+                        <div>
+                            <div class="crop-name">{{ crop.name }}</div>
+                            <div class="crop-farm">{{ crop.farm.name }}</div>
+                        </div>
+                    </div>
+                    <div class="harvest-progress">
+                        <div class="progress-bar-wrap">
+                            <div class="progress-fill" style="width: {{ crop.progress_percent }}%"></div>
+                        </div>
+                        <span class="progress-pct">{{ crop.progress_percent }}%</span>
+                    </div>
+                    <div class="harvest-date">
+                        <i class="bi bi-calendar-check"></i>
+                        {% if crop.days_to_harvest <= 0 %}
+                        <span class="text-success fw-bold">Harvest Now!</span>
+                        {% elif crop.days_to_harvest <= 3 %}
+                        <span class="text-warning fw-bold">{{ crop.days_to_harvest }} days</span>
+                        {% else %}
+                        <span>{{ crop.days_to_harvest }} days</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Pending Tasks -->
+        <div class="dash-card tasks-card">
+            <div class="card-header-row">
+                <h3><i class="bi bi-check2-square"></i> Upcoming Tasks</h3>
+                <a href="{% url 'farm:farm_list' %}" class="card-link">View All</a>
+            </div>
+            {% if due_soon_tasks %}
+            <div class="task-list">
+                {% for task in due_soon_tasks %}
+                <div class="task-item {% if task.completed %}task-done{% endif %}" id="task-{{ task.pk }}">
+                    <button class="task-check" onclick="toggleTask({{ task.pk }}, this)"
+                            title="{% if task.completed %}Mark incomplete{% else %}Mark complete{% endif %}">
+                        {% if task.completed %}
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        {% else %}
+                        <i class="bi bi-circle"></i>
+                        {% endif %}
+                    </button>
+                    <div class="task-info">
+                        <div class="task-title {% if task.completed %}task-title-done{% endif %}">{{ task.title }}</div>
+                        <div class="task-meta">
+                            <span class="task-farm">{{ task.farm.name }}</span>
+                            {% if task.due_date %}
+                            <span class="task-due {% if task.due_date < today %}text-danger{% endif %}">
+                                <i class="bi bi-calendar3"></i> {{ task.due_date }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <span class="task-priority priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state-small">
+                <i class="bi bi-check-all"></i>
+                <p>No tasks due this week! 🎉</p>
+                {% if farms %}
+                <a href="{% url 'farm:task_create' farms.first.pk %}" class="btn-sm-action">Add Task</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Charts Section -->
+        <div class="dash-card chart-card">
+            <div class="card-header-row">
+                <h3><i class="bi bi-pie-chart-fill"></i> Crop Status</h3>
+            </div>
+            <div class="chart-container-sm">
+                <canvas id="cropStatusChart"></canvas>
+            </div>
+        </div>
+
+        <div class="dash-card chart-card">
+            <div class="card-header-row">
+                <h3><i class="bi bi-graph-up"></i> Monthly Growth</h3>
+            </div>
+            <div class="chart-container-sm">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+
+        <!-- AI Suggestions Panel -->
+        <div class="dash-card ai-card">
+            <div class="card-header-row">
+                <h3><i class="bi bi-stars"></i> AI Insights</h3>
+                {% if unread_suggestions > 0 %}
+                <span class="badge-unread">{{ unread_suggestions }} new</span>
+                {% endif %}
+            </div>
+            <div class="ai-quick-actions">
+                <button class="ai-quick-btn" onclick="getQuickSuggestion('transition_tip')">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                    IT→Farming Tips
+                </button>
+                <button class="ai-quick-btn" onclick="getQuickSuggestion('planting_schedule')">
+                    <i class="bi bi-calendar-plus"></i>
+                    Planting Schedule
+                </button>
+                <button class="ai-quick-btn" onclick="getQuickSuggestion('soil_improvement')">
+                    <i class="bi bi-layers-fill"></i>
+                    Soil Tips
+                </button>
+                <button class="ai-quick-btn" onclick="getQuickSuggestion('pest_alert')">
+                    <i class="bi bi-bug-fill"></i>
+                    Pest Alert
+                </button>
+            </div>
+            <div id="aiSuggestionResult" class="ai-suggestion-result" style="display:none;">
+                <div class="ai-result-header">
+                    <i class="bi bi-robot"></i> <strong>GarCare AI</strong>
+                    <div class="ai-loading" id="aiLoading">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+                <div id="aiResultContent" class="ai-result-content"></div>
+            </div>
+            {% if recent_suggestions %}
+            <div class="ai-recent-list">
+                <p class="ai-recent-label">Recent Suggestions</p>
+                {% for suggestion in recent_suggestions %}
+                <div class="ai-recent-item">
+                    <span class="ai-type-badge">{{ suggestion.get_suggestion_type_display }}</span>
+                    <span class="ai-recent-title">{{ suggestion.title }}</span>
+                    <span class="ai-recent-date">{{ suggestion.created_at|timesince }} ago</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- My Farms -->
+        <div class="dash-card farms-card">
+            <div class="card-header-row">
+                <h3><i class="bi bi-geo-alt-fill"></i> My Farms</h3>
+                <a href="{% url 'farm:farm_create' %}" class="btn-add-small">
+                    <i class="bi bi-plus"></i> Add
+                </a>
+            </div>
+            {% if farms %}
+            <div class="farms-grid-mini">
+                {% for farm in farms %}
+                <a href="{% url 'farm:farm_detail' farm.pk %}" class="farm-mini-card">
+                    <div class="farm-mini-icon">
+                        {% if farm.farm_type == 'garden' %}🏡
+                        {% elif farm.farm_type == 'terrace' %}🏢
+                        {% elif farm.farm_type == 'field' %}🌾
+                        {% elif farm.farm_type == 'greenhouse' %}🏗️
+                        {% elif farm.farm_type == 'hydroponics' %}💧
+                        {% elif farm.farm_type == 'organic' %}🌿
+                        {% else %}🌱{% endif %}
+                    </div>
+                    <div class="farm-mini-info">
+                        <div class="farm-mini-name">{{ farm.name }}</div>
+                        <div class="farm-mini-meta">
+                            {{ farm.active_crops_count }} crops • {{ farm.pending_tasks_count }} tasks
+                        </div>
+                    </div>
+                    <div class="farm-mini-arrow">
+                        <i class="bi bi-chevron-right"></i>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state-small">
+                <i class="bi bi-house-add"></i>
+                <p>No farms yet. Create your first farm!</p>
+                <a href="{% url 'farm:farm_create' %}" class="btn-sm-action">Create Farm</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Active Crops Overview -->
+        {% if active_crops %}
+        <div class="dash-card crops-overview-card">
+            <div class="card-header-row">
+                <h3><i class="bi bi-flower2"></i> Active Crops</h3>
+                <a href="{% url 'farm:farm_list' %}" class="card-link">Manage</a>
+            </div>
+            <div class="crops-overview-grid">
+                {% for crop in active_crops %}
+                <a href="{% url 'farm:crop_detail' crop.pk %}" class="crop-mini-card">
+                    <div class="crop-mini-emoji">
+                        {% if crop.category == 'vegetable' %}🥦{% elif crop.category == 'fruit' %}🍎{% elif crop.category == 'grain' %}🌾{% elif crop.category == 'herb' %}🌿{% elif crop.category == 'flower' %}🌸{% elif crop.category == 'root' %}🥕{% elif crop.category == 'legume' %}🌱{% else %}🌿{% endif %}
+                    </div>
+                    <div class="crop-mini-name">{{ crop.name }}</div>
+                    <div class="crop-mini-status status-{{ crop.status }}">{{ crop.get_status_display }}</div>
+                    <div class="crop-mini-progress">
+                        <div class="cmp-fill" style="width: {{ crop.progress_percent }}%"></div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<!-- AI Suggestion Modal -->
+<div class="ai-modal-overlay" id="aiModal" style="display:none">
+    <div class="ai-modal">
+        <div class="ai-modal-header">
+            <div class="ai-modal-icon">🤖</div>
+            <div>
+                <div class="ai-modal-title" id="aiModalTitle">GarCare AI Suggestion</div>
+                <div class="ai-modal-sub">Powered by Claude AI</div>
+            </div>
+            <button class="ai-modal-close" onclick="closeAiModal()">×</button>
+        </div>
+        <div class="ai-modal-body" id="aiModalBody">
+            <div class="ai-loading-big">
+                <div class="loading-spinner"></div>
+                <p>Analyzing your farm data...</p>
+            </div>
+        </div>
+        <div class="ai-modal-footer">
+            <a href="{% url 'ai_advisor:chat' %}" class="btn-go-chat">
+                <i class="bi bi-chat-dots-fill"></i> Open Full AI Chat
+            </a>
+            <a href="{% url 'ai_advisor:suggestions' %}" class="btn-view-all-sugg">
+                View All Suggestions
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Charts
+const cropStatusData = {{ crop_status_data|safe }};
+const taskPriorityData = {{ task_priority_data|safe }};
+const monthlyData = {{ monthly_data|safe }};
+
+// Crop Status Doughnut
+if (Object.keys(cropStatusData).length > 0) {
+    const ctx1 = document.getElementById('cropStatusChart').getContext('2d');
+    new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(cropStatusData),
+            datasets: [{
+                data: Object.values(cropStatusData),
+                backgroundColor: ['#15803d','#0d9488','#1d4ed8','#b45309','#dc2626','#6b7280'],
+                borderWidth: 0,
+                hoverOffset: 4,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { position: 'bottom', labels: { font: { family: 'DM Sans' }, color: '#6b7280' }}
+            }
+        }
+    });
+}
+
+// Monthly Line Chart
+if (monthlyData.length > 0) {
+    const ctx2 = document.getElementById('monthlyChart').getContext('2d');
+    new Chart(ctx2, {
+        type: 'line',
+        data: {
+            labels: monthlyData.map(d => d.month),
+            datasets: [{
+                label: 'Crops Added',
+                data: monthlyData.map(d => d.count),
+                borderColor: '#15803d',
+                backgroundColor: 'rgba(21,128,61,0.1)',
+                tension: 0.4,
+                fill: true,
+                pointBackgroundColor: '#15803d',
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false }},
+            scales: {
+                x: { grid: { display: false }, ticks: { font: { family: 'DM Sans' }, color: '#6b7280' }},
+                y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { family: 'DM Sans' }, color: '#6b7280', stepSize: 1 }}
+            }
+        }
+    });
+}
+
+// Task toggle
+function toggleTask(taskId, btn) {
+    fetch(`/farm/tasks/${taskId}/toggle/`, {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            const item = document.getElementById(`task-${taskId}`);
+            if (data.completed) {
+                btn.innerHTML = '<i class="bi bi-check-circle-fill text-success"></i>';
+                item.classList.add('task-done');
+                item.querySelector('.task-title').classList.add('task-title-done');
+            } else {
+                btn.innerHTML = '<i class="bi bi-circle"></i>';
+                item.classList.remove('task-done');
+                item.querySelector('.task-title').classList.remove('task-title-done');
+            }
+        }
+    });
+}
+
+// AI Quick Suggestion
+function getQuickSuggestion(type) {
+    const modal = document.getElementById('aiModal');
+    const body = document.getElementById('aiModalBody');
+    const title = document.getElementById('aiModalTitle');
+    
+    const titles = {
+        'transition_tip': 'IT to Farming Transition Tips',
+        'planting_schedule': 'Planting Schedule Recommendation',
+        'soil_improvement': 'Soil Improvement Plan',
+        'pest_alert': 'Pest & Disease Advisory',
+    };
+    
+    title.textContent = titles[type] || 'AI Suggestion';
+    body.innerHTML = `
+        <div class="ai-loading-big">
+            <div class="loading-spinner"></div>
+            <p>Analyzing your farm data with AI...</p>
+        </div>`;
+    modal.style.display = 'flex';
+    
+    const formData = new FormData();
+    formData.append('type', type);
+    formData.append('csrfmiddlewaretoken', getCookie('csrftoken'));
+    
+    fetch('/ai/quick-suggestion/', {
+        method: 'POST',
+        body: formData,
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            body.innerHTML = `<div class="ai-response-text">${formatAIResponse(data.suggestion)}</div>`;
+        } else {
+            body.innerHTML = `<div class="ai-error">Error: ${data.error}</div>`;
+        }
+    })
+    .catch(e => {
+        body.innerHTML = `<div class="ai-error">Failed to get suggestion. Please check your API key in settings.</div>`;
+    });
+}
+
+function formatAIResponse(text) {
+    return text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/\n\n/g, '</p><p>')
+        .replace(/\n/g, '<br>');
+}
+
+function closeAiModal() {
+    document.getElementById('aiModal').style.display = 'none';
+}
+
+document.getElementById('aiModal').addEventListener('click', function(e) {
+    if (e.target === this) closeAiModal();
+});
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}

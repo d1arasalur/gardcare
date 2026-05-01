@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}GarCare{% endblock %} — Smart Agricultural Platform</title>
+    {% load static %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/garcare.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-seedling"></i>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-name">GarCare</span>
+                    <span class="logo-tagline">Smart Farming</span>
+                </div>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-user">
+            <div class="user-avatar">
+                {% if request.user.profile.profile_picture %}
+                    <img src="{{ request.user.profile.profile_picture.url }}" alt="Profile">
+                {% else %}
+                    <div class="avatar-placeholder">
+                        {{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="user-info">
+                <span class="user-name">{{ request.user.profile.full_name }}</span>
+                <span class="user-role">{{ request.user.profile.get_primary_interest_display }}</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <span class="nav-section-label">Overview</span>
+                <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{% url 'ai_assistant' %}" class="nav-link {% if 'ai' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-robot"></i>
+                    <span>AI Assistant</span>
+                    <span class="nav-badge">AI</span>
+                </a>
+            </div>
+            <div class="nav-section">
+                <span class="nav-section-label">Farm Management</span>
+                <a href="{% url 'farm_list' %}" class="nav-link {% if 'farm' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-tractor"></i>
+                    <span>My Farms</span>
+                </a>
+                <a href="{% url 'crop_list' %}" class="nav-link {% if 'crop' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-leaf"></i>
+                    <span>Crops</span>
+                </a>
+                <a href="{% url 'tasks' %}" class="nav-link {% if 'task' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-tasks"></i>
+                    <span>Tasks</span>
+                </a>
+                <a href="{% url 'weather' %}" class="nav-link {% if 'weather' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-cloud-sun"></i>
+                    <span>Weather Logs</span>
+                </a>
+            </div>
+            <div class="nav-section">
+                <span class="nav-section-label">Learn</span>
+                <a href="{% url 'techniques' %}" class="nav-link {% if 'technique' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-book-open"></i>
+                    <span>Techniques</span>
+                </a>
+            </div>
+            <div class="nav-section">
+                <span class="nav-section-label">Account</span>
+                <a href="{% url 'profile' %}" class="nav-link {% if 'profile' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Profile</span>
+                </a>
+                <a href="{% url 'logout' %}" class="nav-link nav-link-danger">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="transition-badge">
+                <i class="fas fa-code"></i>
+                <span>IT → 🌱 Agriculture</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper" id="mainWrapper">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-btn" id="menuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="breadcrumb-area">
+                    {% block breadcrumb %}
+                    <span class="breadcrumb-item">GarCare</span>
+                    {% endblock %}
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="topbar-clock" id="topbarClock"></div>
+                <a href="{% url 'ai_assistant' %}" class="topbar-ai-btn" title="Ask AI">
+                    <i class="fas fa-robot"></i>
+                    <span>Ask AI</span>
+                </a>
+                <div class="topbar-profile">
+                    <div class="profile-mini">
+                        {{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Messages -->
+        {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible" role="alert">
+                <div class="alert-content">
+                    {% if 'success' in message.tags %}<i class="fas fa-check-circle"></i>
+                    {% elif 'error' in message.tags %}<i class="fas fa-exclamation-circle"></i>
+                    {% else %}<i class="fas fa-info-circle"></i>{% endif %}
+                    <span>{{ message }}</span>
+                </div>
+                <button class="alert-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Page Content -->
+        <main class="page-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="{% static 'js/garcare.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

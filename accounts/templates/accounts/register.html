@@ -1,0 +1,408 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — GarCare</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --forest:      #1b3a2d;
+            --forest-deep: #122a20;
+            --forest-mid:  #2a5940;
+            --sage:        #4a7c59;
+            --sage-light:  #6a9e7a;
+            --mint:        #b2d8c0;
+            --wheat:       #e8b84b;
+            --wheat-light: #f2cc78;
+            --wheat-dark:  #c99a2e;
+            --cream:       #f5f0e8;
+            --cream-dark:  #ede5d5;
+            --white:       #ffffff;
+            --text-primary:   #1a2e22;
+            --text-secondary: #4a6357;
+            --text-muted:     #8aa898;
+            --border:         rgba(74,124,89,0.18);
+            --border-strong:  rgba(74,124,89,0.35);
+            --radius-sm: 8px;
+            --radius-md: 14px;
+        }
+        html, body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        a { color: inherit; text-decoration: none; }
+
+        /* ── Layout ── */
+        .auth-layout { display: flex; min-height: 100vh; }
+
+        /* ── Left Panel ── */
+        .auth-left {
+            flex: 0 0 38%;
+            background: linear-gradient(160deg, var(--forest-deep) 0%, var(--forest-mid) 55%, var(--sage) 100%);
+            padding: 50px 44px;
+            display: flex; flex-direction: column;
+            position: relative; overflow: hidden;
+        }
+        .auth-left-content { position: relative; z-index: 2; display: flex; flex-direction: column; height: 100%; }
+
+        .auth-deco { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+        .deco-circle { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.04); }
+        .deco-1 { width: 320px; height: 320px; bottom: -100px; right: -100px; }
+        .deco-2 { width: 200px; height: 200px; top: 60px; left: -80px; background: rgba(232,184,75,0.06); }
+        .deco-leaf { position: absolute; font-size: 1.8rem; opacity: 0.3; z-index: 1; }
+        .deco-l1 { bottom: 140px; right: 30px; transform: rotate(20deg); }
+        .deco-l2 { top: 180px; right: 50px; font-size: 1.4rem; }
+        .deco-l3 { bottom: 60px; left: 30px; }
+
+        .auth-logo { display: flex; align-items: center; gap: 14px; margin-bottom: 48px; }
+        .auth-logo-icon {
+            width: 48px; height: 48px;
+            background: linear-gradient(135deg, var(--sage-light), var(--wheat));
+            border-radius: 13px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; color: var(--forest-deep); flex-shrink: 0;
+        }
+        .auth-brand { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: var(--cream); line-height: 1.1; }
+        .auth-brand-sub { font-size: 0.68rem; color: rgba(255,255,255,0.45); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 2px; }
+
+        .auth-hero { margin-bottom: 36px; flex: 1; }
+        .auth-hero h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--cream); line-height: 1.3; margin-bottom: 14px; }
+        .auth-hero p { color: rgba(255,255,255,0.65); font-size: 0.9rem; line-height: 1.65; }
+
+        /* Journey steps */
+        .journey-steps { display: flex; flex-direction: column; gap: 12px; }
+        .journey-step { display: flex; align-items: flex-start; gap: 12px; }
+        .step-num {
+            width: 28px; height: 28px; flex-shrink: 0;
+            background: linear-gradient(135deg, var(--wheat), var(--wheat-dark));
+            color: var(--forest-deep); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.68rem; font-weight: 700; margin-top: 2px;
+        }
+        .step-content { font-size: 0.85rem; color: rgba(255,255,255,0.7); line-height: 1.4; }
+        .step-content strong { color: var(--cream); display: block; margin-bottom: 2px; font-size: 0.88rem; }
+
+        /* ── Right Panel ── */
+        .auth-right {
+            flex: 1;
+            display: flex; align-items: flex-start; justify-content: center;
+            padding: 40px 36px;
+            background: var(--cream);
+            overflow-y: auto;
+        }
+        .auth-form-container { width: 100%; max-width: 460px; padding-bottom: 40px; }
+
+        .auth-form-header { margin-bottom: 28px; }
+        .auth-form-header h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--text-primary); margin-bottom: 5px; }
+        .auth-form-header p { font-size: 0.9rem; color: var(--text-secondary); }
+
+        .auth-messages { margin-bottom: 18px; }
+        .auth-alert { padding: 10px 15px; border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 500; margin-bottom: 8px; }
+        .auth-alert-success { background: #f0fdf4; border: 1px solid #86efac; color: #15803d; }
+        .auth-alert-error   { background: #fef2f2; border: 1px solid #fca5a5; color: #dc2626; }
+        .auth-alert-warning { background: #fffbeb; border: 1px solid #fde68a; color: #d97706; }
+        .auth-alert-info    { background: #eff6ff; border: 1px solid #93c5fd; color: #2563eb; }
+
+        /* Form */
+        .auth-form { display: flex; flex-direction: column; gap: 18px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.02em; }
+
+        .form-section-label {
+            font-size: 0.7rem; font-weight: 700;
+            letter-spacing: 0.1em; text-transform: uppercase;
+            color: var(--text-muted); margin-bottom: -6px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        .input-icon { position: absolute; left: 13px; color: var(--text-muted); font-size: 0.82rem; pointer-events: none; z-index: 1; }
+        .form-input {
+            width: 100%;
+            padding: 10px 14px 10px 36px;
+            background: var(--white);
+            border: 1.5px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem; color: var(--text-primary);
+            transition: all 0.25s ease;
+            font-family: 'DM Sans', sans-serif;
+            appearance: none;
+        }
+        .form-input:focus { outline: none; border-color: var(--sage); box-shadow: 0 0 0 3px rgba(74,124,89,0.12); }
+        .form-input::placeholder { color: var(--text-muted); }
+        .form-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234a7c59' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 34px;
+        }
+
+        .field-error { font-size: 0.75rem; color: #dc2626; }
+
+        .password-toggle { position: absolute; right: 10px; background: none; border: none; color: var(--text-muted); padding: 4px; cursor: pointer; font-size: 0.82rem; transition: all 0.2s; }
+        .password-toggle:hover { color: var(--sage); }
+
+        /* Interest selector */
+        .interest-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .interest-option { position: relative; }
+        .interest-option input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+        .interest-label {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            padding: 10px 8px;
+            border: 2px solid var(--border-strong); border-radius: var(--radius-md);
+            cursor: pointer; transition: all 0.2s;
+            text-align: center; font-size: 0.75rem;
+            color: var(--text-secondary); background: var(--white);
+            line-height: 1.3;
+        }
+        .interest-label span:first-child { font-size: 1.4rem; }
+        .interest-option input:checked + .interest-label { border-color: var(--sage); background: rgba(74,124,89,0.07); color: var(--sage); font-weight: 600; }
+        .interest-label:hover { border-color: var(--sage-light); }
+
+        /* Button */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 10px 20px; border-radius: var(--radius-sm);
+            font-size: 0.9rem; font-weight: 600; border: none;
+            transition: all 0.25s ease; cursor: pointer; font-family: 'DM Sans', sans-serif;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--sage), var(--forest-mid));
+            color: var(--white); box-shadow: 0 2px 10px rgba(74,124,89,0.3);
+        }
+        .btn-primary:hover { background: linear-gradient(135deg, var(--forest-mid), var(--forest)); transform: translateY(-1px); }
+        .btn-lg { padding: 13px 20px; font-size: 0.95rem; }
+        .btn-full { width: 100%; }
+
+        .auth-footer { margin-top: 22px; text-align: center; font-size: 0.88rem; color: var(--text-secondary); }
+        .auth-footer a { color: var(--sage); font-weight: 600; }
+        .auth-footer a:hover { color: var(--forest); text-decoration: underline; }
+
+        @media (max-width: 960px) { .auth-left { display: none; } .auth-right { padding: 30px 20px; } }
+        @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } .interest-selector { grid-template-columns: 1fr 1fr; } }
+    </style>
+</head>
+<body>
+<div class="auth-layout">
+
+    <!-- ── Left Panel ── -->
+    <div class="auth-left">
+        <div class="auth-left-content">
+            <div class="auth-logo">
+                <div class="auth-logo-icon"><i class="fas fa-seedling"></i></div>
+                <div>
+                    <div class="auth-brand">GarCare</div>
+                    <div class="auth-brand-sub">Smart Agricultural Platform</div>
+                </div>
+            </div>
+
+            <div class="auth-hero">
+                <h2>Start Your<br>Green Journey 🌿</h2>
+                <p>Join thousands of IT professionals discovering the joy and profit of modern agriculture.</p>
+            </div>
+
+            <div class="journey-steps">
+                <div class="journey-step">
+                    <div class="step-num">01</div>
+                    <div class="step-content">
+                        <strong>Create Your Profile</strong>
+                        <span>Tell us your background &amp; goals</span>
+                    </div>
+                </div>
+                <div class="journey-step">
+                    <div class="step-num">02</div>
+                    <div class="step-content">
+                        <strong>Set Up Your Farm</strong>
+                        <span>Register your land or garden</span>
+                    </div>
+                </div>
+                <div class="journey-step">
+                    <div class="step-num">03</div>
+                    <div class="step-content">
+                        <strong>Get AI Guidance</strong>
+                        <span>Personalized farming advice</span>
+                    </div>
+                </div>
+                <div class="journey-step">
+                    <div class="step-num">04</div>
+                    <div class="step-content">
+                        <strong>Track &amp; Grow</strong>
+                        <span>Monitor and optimize your yields</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="auth-deco">
+            <div class="deco-circle deco-1"></div>
+            <div class="deco-circle deco-2"></div>
+            <div class="deco-leaf deco-l1">🌾</div>
+            <div class="deco-leaf deco-l2">🌻</div>
+            <div class="deco-leaf deco-l3">🌿</div>
+        </div>
+    </div>
+
+    <!-- ── Right Panel ── -->
+    <div class="auth-right">
+        <div class="auth-form-container">
+            <div class="auth-form-header">
+                <h2>Create Account</h2>
+                <p>Join GarCare — it's free to start</p>
+            </div>
+
+            {% if messages %}
+            <div class="auth-messages">
+                {% for message in messages %}
+                <div class="auth-alert auth-alert-{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="POST" class="auth-form">
+                {% csrf_token %}
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user input-icon"></i>
+                            <input type="text" name="first_name" class="form-input" placeholder="First name" required
+                                   value="{{ form.first_name.value|default:'' }}">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user input-icon"></i>
+                            <input type="text" name="last_name" class="form-input" placeholder="Last name" required
+                                   value="{{ form.last_name.value|default:'' }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Username</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-at input-icon"></i>
+                        <input type="text" name="username" class="form-input" placeholder="Choose a username" required
+                               value="{{ form.username.value|default:'' }}">
+                    </div>
+                    {% if form.username.errors %}<span class="field-error">{{ form.username.errors.0 }}</span>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" name="email" class="form-input" placeholder="your@email.com" required
+                               value="{{ form.email.value|default:'' }}">
+                    </div>
+                </div>
+
+                <div class="form-section-label">Your Background</div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Previous Background</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-briefcase input-icon"></i>
+                            <select name="previous_background" class="form-input form-select">
+                                {% for val, label in form.fields.previous_background.choices %}
+                                <option value="{{ val }}" {% if form.previous_background.value == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Agriculture Experience</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-seedling input-icon"></i>
+                            <select name="experience_level" class="form-input form-select">
+                                {% for val, label in form.fields.experience_level.choices %}
+                                <option value="{{ val }}" {% if form.experience_level.value == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Primary Interest</label>
+                    <div class="interest-selector">
+                        {% for val, label in form.fields.primary_interest.choices %}
+                        <label class="interest-option">
+                            <input type="radio" name="primary_interest" value="{{ val }}"
+                                   {% if forloop.first %}checked{% endif %}>
+                            <span class="interest-label">
+                                <span>{% if val == 'GARDENING' %}🌻{% elif val == 'FARMING' %}🚜{% elif val == 'ORGANIC' %}♻️{% elif val == 'HYDROPONICS' %}💧{% elif val == 'PERMACULTURE' %}🌍{% else %}🌱{% endif %}</span>
+                                {{ label }}
+                            </span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Location (City, State)</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-map-marker-alt input-icon"></i>
+                        <input type="text" name="location" class="form-input" placeholder="e.g. Palakkad, Kerala"
+                               value="{{ form.location.value|default:'' }}">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Password</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" name="password1" id="id_password1" class="form-input" placeholder="Create password" required>
+                            <button type="button" class="password-toggle" onclick="togglePassword('id_password1', this)">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        {% if form.password1.errors %}<span class="field-error">{{ form.password1.errors.0 }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm Password</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" name="password2" id="id_password2" class="form-input" placeholder="Confirm password" required>
+                            <button type="button" class="password-toggle" onclick="togglePassword('id_password2', this)">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        {% if form.password2.errors %}<span class="field-error">{{ form.password2.errors.0 }}</span>{% endif %}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full btn-lg">
+                    <i class="fas fa-seedling"></i> Create My Account
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a href="{% url 'login' %}">Sign in →</a></p>
+            </div>
+        </div>
+    </div>
+
+</div>
+<script>
+function togglePassword(id, btn) {
+    const input = document.getElementById(id);
+    input.type = input.type === 'password' ? 'text' : 'password';
+    btn.querySelector('i').className = input.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+from django.urls import path
+from . import views
+
+app_name = 'dashboard'
+
+urlpatterns = [
+    path('', views.home, name='home'),
+    path('calendar/', views.calendar_view, name='calendar'),
+    path('analytics/', views.analytics_view, name='analytics'),
+]

@@ -1,0 +1,293 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI Advisor — GarCare{% endblock %}
+
+{% block content %}
+<div class="ai-chat-page">
+    <div class="ai-chat-layout">
+        <!-- Left: Conversations List -->
+        <div class="conversations-panel">
+            <div class="conv-panel-header">
+                <h2><i class="bi bi-stars"></i> AI Advisor</h2>
+                <button class="btn-new-conv" onclick="startNewConversation()">
+                    <i class="bi bi-plus-circle"></i> New Chat
+                </button>
+            </div>
+
+            <!-- Quick Suggestion Buttons -->
+            <div class="quick-suggestions-panel">
+                <p class="qs-label">Quick Actions</p>
+                <div class="qs-grid">
+                    <button class="qs-btn" onclick="sendQuickMessage('Give me a planting schedule for this month based on my farm location and type.')">
+                        <i class="bi bi-calendar-plus-fill"></i>
+                        Planting Schedule
+                    </button>
+                    <button class="qs-btn" onclick="sendQuickMessage('What pests and diseases should I watch out for this season in my area? How to prevent them organically?')">
+                        <i class="bi bi-bug-fill"></i>
+                        Pest Alert
+                    </button>
+                    <button class="qs-btn" onclick="sendQuickMessage('How can I improve my soil health? Give practical steps I can implement this week.')">
+                        <i class="bi bi-layers-fill"></i>
+                        Soil Health
+                    </button>
+                    <button class="qs-btn" onclick="sendQuickMessage('As an IT professional moving into farming, what are the 5 most important things I should learn first?')">
+                        <i class="bi bi-mortarboard-fill"></i>
+                        IT→Farm Tips
+                    </button>
+                    <button class="qs-btn" onclick="sendQuickMessage('Recommend the best crops for my farm type and current season.')">
+                        <i class="bi bi-flower2"></i>
+                        Crop Advice
+                    </button>
+                    <button class="qs-btn" onclick="sendQuickMessage('Explain crop rotation using software development analogies. What should I rotate and when?')">
+                        <i class="bi bi-arrow-repeat"></i>
+                        Crop Rotation
+                    </button>
+                </div>
+            </div>
+
+            <!-- Past Conversations -->
+            <div class="conversations-list">
+                <p class="conv-list-label">Recent Conversations</p>
+                {% for conv in conversations %}
+                <div class="conv-item {% if active_conversation and active_conversation.pk == conv.pk %}conv-active{% endif %}"
+                     onclick="loadConversation({{ conv.pk }})">
+                    <div class="conv-icon">
+                        {% if conv.context_type == 'crop' %}🌱
+                        {% elif conv.context_type == 'pest' %}🐛
+                        {% elif conv.context_type == 'soil' %}🪱
+                        {% elif conv.context_type == 'transition' %}💻
+                        {% else %}🤖{% endif %}
+                    </div>
+                    <div class="conv-info">
+                        <div class="conv-title">{{ conv.title|truncatechars:40 }}</div>
+                        <div class="conv-meta">{{ conv.total_messages }} msgs • {{ conv.updated_at|timesince }} ago</div>
+                    </div>
+                    <button class="conv-delete-btn" onclick="deleteConversation(event, {{ conv.pk }})">
+                        <i class="bi bi-trash3"></i>
+                    </button>
+                </div>
+                {% empty %}
+                <div class="conv-empty">
+                    <i class="bi bi-chat-dots"></i>
+                    <p>No conversations yet.<br>Start a new chat!</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Right: Chat Area -->
+        <div class="chat-main" id="chatMain">
+            <!-- Chat Header -->
+            <div class="chat-header">
+                <div class="chat-ai-info">
+                    <div class="chat-ai-avatar">🤖</div>
+                    <div>
+                        <div class="chat-ai-name">GarCare AI Advisor</div>
+                        <div class="chat-ai-sub">
+                            <span class="online-dot">●</span>
+                            Powered by Claude AI • Knows your farm & background
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-context-select">
+                    <label>Context:</label>
+                    <select id="contextSelect" class="context-dropdown">
+                        <option value="general">General Farming</option>
+                        <option value="crop">Crop Specific</option>
+                        <option value="pest">Pest & Disease</option>
+                        <option value="soil">Soil Health</option>
+                        <option value="water">Water Management</option>
+                        <option value="technique">Techniques</option>
+                        <option value="transition">IT Transition</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Messages Area -->
+            <div class="chat-messages" id="chatMessages">
+                <!-- Welcome Message -->
+                <div class="welcome-message" id="welcomeMsg">
+                    <div class="welcome-avatar">🌱</div>
+                    <h3>Hello, {{ user.first_name|default:user.username }}!</h3>
+                    <p>I'm your personal farming advisor. I know you have a <strong>{{ user.profile.get_it_background_display }}</strong> background and you're working on a <strong>{{ user.profile.get_farm_type_display }}</strong>{% if user.profile.location %} in <strong>{{ user.profile.location }}</strong>{% endif %}.</p>
+                    <p class="welcome-sub">Ask me anything about farming, crop diseases, planting schedules, or how to apply your tech skills to agriculture. Or pick a quick action on the left!</p>
+                    <div class="welcome-examples">
+                        <button class="example-chip" onclick="sendQuickMessage(this.textContent.trim())">🍅 My tomato leaves are turning yellow, what should I do?</button>
+                        <button class="example-chip" onclick="sendQuickMessage(this.textContent.trim())">📅 What should I plant in December in South India?</button>
+                        <button class="example-chip" onclick="sendQuickMessage(this.textContent.trim())">💧 How much water does my garden need daily?</button>
+                        <button class="example-chip" onclick="sendQuickMessage(this.textContent.trim())">🐛 Explain organic pest control step by step</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Typing Indicator -->
+            <div class="typing-indicator" id="typingIndicator" style="display:none;">
+                <div class="typing-avatar">🤖</div>
+                <div class="typing-dots">
+                    <span></span><span></span><span></span>
+                </div>
+                <span class="typing-text">GarCare AI is thinking...</span>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chat-input-area">
+                <div class="chat-input-wrap">
+                    <textarea
+                        id="chatInput"
+                        class="chat-textarea"
+                        placeholder="Ask about crop diseases, planting schedules, soil health, or IT→farming transition tips..."
+                        rows="1"
+                        onkeydown="handleChatKeydown(event)"
+                        oninput="autoResizeTextarea(this)"
+                    ></textarea>
+                    <button class="chat-send-btn" id="sendBtn" onclick="sendMessage()">
+                        <i class="bi bi-send-fill"></i>
+                    </button>
+                </div>
+                <div class="chat-input-meta">
+                    <span><i class="bi bi-shield-lock-fill"></i> Your farm data is private</span>
+                    <span>Press Enter to send, Shift+Enter for new line</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentConversationId = {% if active_conversation %}{{ active_conversation.pk }}{% else %}null{% endif %};
+const csrfToken = '{{ csrf_token }}';
+
+function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const message = input.value.trim();
+    if (!message) return;
+
+    const context = document.getElementById('contextSelect').value;
+    appendMessage('user', message);
+    input.value = '';
+    input.style.height = 'auto';
+    document.getElementById('welcomeMsg') && (document.getElementById('welcomeMsg').style.display = 'none');
+    showTyping(true);
+    document.getElementById('sendBtn').disabled = true;
+
+    fetch('/ai/conversation/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': csrfToken,
+        },
+        body: JSON.stringify({
+            message: message,
+            context_type: context,
+            conversation_id: currentConversationId,
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        showTyping(false);
+        document.getElementById('sendBtn').disabled = false;
+        if (data.success) {
+            appendMessage('assistant', data.response);
+            currentConversationId = data.conversation_id;
+        } else {
+            appendMessage('error', data.error || 'Something went wrong.');
+        }
+    })
+    .catch(e => {
+        showTyping(false);
+        document.getElementById('sendBtn').disabled = false;
+        appendMessage('error', 'Connection error. Please try again.');
+    });
+}
+
+function sendQuickMessage(msg) {
+    document.getElementById('chatInput').value = msg;
+    sendMessage();
+}
+
+function appendMessage(role, content) {
+    const container = document.getElementById('chatMessages');
+    const welcomeMsg = document.getElementById('welcomeMsg');
+    if (welcomeMsg) welcomeMsg.style.display = 'none';
+
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `chat-bubble ${role === 'user' ? 'bubble-user' : role === 'error' ? 'bubble-error' : 'bubble-ai'}`;
+
+    const avatar = role === 'user'
+        ? `<div class="bubble-avatar user-bubble-avatar">{{ user.username|first|upper }}</div>`
+        : `<div class="bubble-avatar">🤖</div>`;
+
+    const formattedContent = formatMessage(content);
+    msgDiv.innerHTML = `
+        ${role !== 'user' ? avatar : ''}
+        <div class="bubble-content">${formattedContent}</div>
+        ${role === 'user' ? avatar : ''}
+    `;
+
+    container.appendChild(msgDiv);
+    container.scrollTop = container.scrollHeight;
+}
+
+function formatMessage(text) {
+    return text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/`(.*?)`/g, '<code>$1</code>')
+        .replace(/\n\n/g, '</p><p>')
+        .replace(/\n/g, '<br>');
+}
+
+function showTyping(show) {
+    document.getElementById('typingIndicator').style.display = show ? 'flex' : 'none';
+    const container = document.getElementById('chatMessages');
+    container.scrollTop = container.scrollHeight;
+}
+
+function loadConversation(convId) {
+    window.location.href = `/ai/conversation/${convId}/`;
+}
+
+function startNewConversation() {
+    currentConversationId = null;
+    document.getElementById('chatMessages').innerHTML = `
+        <div class="welcome-message" id="welcomeMsg">
+            <div class="welcome-avatar">🌱</div>
+            <h3>New Conversation</h3>
+            <p>Start a fresh chat with your AI advisor!</p>
+        </div>`;
+}
+
+function deleteConversation(event, convId) {
+    event.stopPropagation();
+    if (!confirm('Delete this conversation?')) return;
+    fetch(`/ai/conversation/${convId}/delete/`, {
+        method: 'POST',
+        headers: {'X-CSRFToken': csrfToken}
+    }).then(() => location.reload());
+}
+
+function handleChatKeydown(event) {
+    if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+}
+
+function autoResizeTextarea(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 150) + 'px';
+}
+
+{% if active_conversation %}
+// Load existing conversation messages
+const existingMessages = {{ active_conversation_messages|default:'[]'|safe }};
+existingMessages.forEach(msg => {
+    appendMessage(msg.role, msg.content);
+});
+{% endif %}
+</script>
+{% endblock %}
